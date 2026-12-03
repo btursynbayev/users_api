@@ -46,3 +46,13 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Signing material and environment files
+*.jks
+*.keystore
+android/key.properties
+env/*.local.json
+
+# Per-build obfuscation symbols and release archives
+build/symbols/
+releases/

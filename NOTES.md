@@ -55,3 +55,23 @@ type 'double' is not a subtype of type 'String' in type cast
 ## Practice 13 — why a widget, not a method
 
 A `StatelessWidget` can be `const`, has its own rebuild scope, appears by name in DevTools, and can be pumped in isolation by `pumpWidget`. A `_buildHeader()` method has none of these: it rebuilds with the parent, is invisible in the widget tree, and cannot be tested on its own.
+
+## Practice 14 — implementation and release record
+
+- Version: `1.0.1+2`. `1.0.1` is the human-facing version name; `2` is the monotonically increasing build number consumed by the store. Increase the build number for every upload.
+- Android ID and namespace are currently `kz.baxos.users`, selected from the local account name. Confirm this is the intended permanent ID before the first public release; changing it afterward makes the store treat the app as a different application.
+- `lib/core/env.dart` owns all `fromEnvironment` reads. `USE_FAKES=true` uses the in-app fake repository. The developer host setting is debug-only, persisted in shared preferences, and applies to subsequent requests. Compile-time environment values cannot change at runtime because they are constants baked into the build.
+- Never commit an upload keystore or `android/key.properties`: anyone with both the key and application ID could sign a malicious-looking update or impersonate this app outside the store. Play App Signing keeps the app-signing key with Google while the developer uploads builds signed by an upload key; it does not make the upload key safe to publish.
+- If a secret entered Git history, rotate/revoke it first, then rewrite history with `git filter-repo --path PATH --invert-paths` and force-push the cleaned refs (or use BFG Repo-Cleaner). Rewriting history does not remove other clones or make an exposed key secret again.
+- Signing key: **not generated**. Generate it outside this repository, back it up in an encrypted password manager or secure off-device storage, then record only the backup location here. Do not record its password. `android/key.properties` is intentionally absent.
+- Signing check, after key setup: `keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk`. Debug APK size: **170,467,481 bytes** (`build/app/outputs/flutter-apk/app-debug.apk`). Release APK size: pending; no release was built without the upload key.
+- Obfuscation archive: keep `build/symbols/` alongside the exact APK outside Git. To symbolize a stack trace, use `flutter symbolize -i crash.txt -d build/symbols/app.android-arm64.symbols` (replace the symbols filename with the one produced for that build). Without symbols, Dart stack frames contain obfuscated names and are difficult to map to source.
+- Generated launcher icon and native splash are in Android/iOS platform resources. Check the launcher icon and cold-start splash on a device, especially Android 12+.
+- Real-phone installation, mobile-data launch, airplane mode, denied camera permission, rotation, About-screen values, GitHub Release, and screenshots remain **unverified**. Do not mark these checks complete until they are performed.
+
+## Practice 15 — activities requiring real participants or personal details
+
+- CV fields still needed: full name, city, email, GitHub, LinkedIn, education institution/program/year. `docs/cv_draft.md` contains only repository facts and placeholders.
+- GitHub profile/repository review and release publication are not recorded here yet. A classmate’s 90-second profile review and feedback from two people must be gathered from those people; no feedback has been invented.
+- Interview prompts and three story drafts are in `INTERVIEW.md`. The exact lecture question bank was not attached; compare against the slides. The bug/design/change stories need your confirmation before they are presented as personal experience.
+- Timed warm-ups and the spoken group story need to be performed aloud. Record actual durations, where you stalled, the second warm-up time, and the five-answer recording notes here after doing them.

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -70,24 +70,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } else if (status.isPermanentlyDenied) {
       if (mounted) {
-        showDialog<void>(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: const Text('Camera permission'),
-            content: const Text('Please enable camera access in settings.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  unawaited(openAppSettings());
-                },
-                child: const Text('Open settings'),
-              ),
-            ],
+        unawaited(
+          showDialog<void>(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text('Camera permission'),
+              content: const Text('Please enable camera access in settings.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    unawaited(openAppSettings());
+                  },
+                  child: const Text('Open settings'),
+                ),
+              ],
+            ),
           ),
         );
       }

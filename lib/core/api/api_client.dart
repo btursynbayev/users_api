@@ -13,13 +13,27 @@ import 'api_exception.dart';
 /// Public methods return a checked Response (status already verified) or
 /// throw one of our ApiException classes.
 class ApiClient {
-  ApiClient(this._client, {this.host = 'jsonplaceholder.typicode.com'});
+  ApiClient(
+    this._client, {
+    String host = 'jsonplaceholder.typicode.com',
+    this.hostProvider,
+  })
+    // Keep the public named parameter `host` while storing a runtime provider.
+    // ignore: prefer_initializing_formals
+    : _host = host;
 
   /// The real client for the app. Tests can use ApiClient(fakeClient) instead.
-  factory ApiClient.live() => ApiClient(http.Client());
+  factory ApiClient.live({String? host, String Function()? hostProvider}) =>
+      ApiClient(
+        http.Client(),
+        host: host ?? 'jsonplaceholder.typicode.com',
+        hostProvider: hostProvider,
+      );
 
   final http.Client _client;
-  final String host;
+  final String _host;
+  final String Function()? hostProvider;
+  String get host => hostProvider?.call() ?? _host;
 
   static const _timeout = Duration(seconds: 10);
 

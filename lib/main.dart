@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/api_client.dart';
+import 'core/env.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
@@ -10,6 +12,7 @@ import 'features/profile/profile_screen.dart';
 import 'features/settings/settings_model.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/users/user_repository.dart';
+import 'features/users/fake_user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
 import 'features/users/users_screen.dart';
@@ -25,9 +28,15 @@ Future<void> main() async {
   final auth = AuthModel(store);
   await Future<void>.delayed(const Duration(milliseconds: 50));
 
-  final api = ApiClient.live();
+  final savedHost = kDebugMode ? await prefs.getString('debugApiHost') : null;
+  if (savedHost != null) Env.setDebugHost(savedHost);
   final cache = UsersCache();
-  final repo = HttpUserRepository(api, cache);
+  final UserRepository repo = Env.useFakes
+      ? FakeUserRepository()
+      : HttpUserRepository(
+          ApiClient.live(host: Env.host, hostProvider: () => Env.host),
+          cache,
+        );
 
   runApp(
     MultiProvider(
@@ -50,6 +59,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     final signedIn = context.watch<AuthModel>().signedIn;
     return MaterialApp(
+      title: 'Users',
       theme: ThemeData.light(useMaterial3: true),
       darkTheme: ThemeData.dark(useMaterial3: true),
       themeMode: context.watch<SettingsModel>().dark

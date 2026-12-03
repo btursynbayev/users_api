@@ -6,9 +6,10 @@ class SettingsModel extends ChangeNotifier {
   bool _dark;
   String? _city;
 
-  SettingsModel(this._prefs, {required bool dark, String? city})
-    : _dark = dark,
-      _city = city;
+  SettingsModel(this._prefs, {required this._dark, String? city})
+    // The public constructor name intentionally stays `city`.
+    // ignore: prefer_initializing_formals
+    : _city = city;
 
   bool get dark => _dark;
   String? get city => _city;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One base widget: icon + title + text + optional Retry button.
 class MessageView extends StatelessWidget {
